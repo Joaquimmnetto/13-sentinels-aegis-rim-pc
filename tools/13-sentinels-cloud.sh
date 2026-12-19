@@ -186,6 +186,7 @@ pull_saves() {
 }
 
 push_saves() {
+    local headless=${1:-0}
     if ! has_remote_config; then
         return 0
     fi
@@ -193,7 +194,11 @@ push_saves() {
         log "Offline: skipping cloud save upload; local saves are safe and will sync when online."
         return 0
     fi
-    with_progress "Uploading cloud saves to Dropbox..." do_push_saves
+    if (( headless )); then
+        do_push_saves
+    else
+        with_progress "Uploading cloud saves to Dropbox..." do_push_saves
+    fi
 }
 
 run_setup() {
@@ -265,14 +270,39 @@ if [[ -x $RCLONE_BIN ]]; then
     pull_saves
 fi
 
+SYNCED_ON_EXIT=0
+APP_PID=""
+
+finish_and_push() {
+    local sig=${1:-}
+    if [[ -n $sig && -n $APP_PID ]] && kill -0 "$APP_PID" 2>/dev/null; then
+        log "Received $sig (Steam Exit Game); stopping game and uploading saves..."
+        kill -TERM "$APP_PID" 2>/dev/null || true
+        wait "$APP_PID" 2>/dev/null || true
+    fi
+    APP_PID=""
+    if (( ! SYNCED_ON_EXIT )) && [[ -x $RCLONE_BIN ]]; then
+        SYNCED_ON_EXIT=1
+        if [[ -n $sig ]]; then
+            # Steam Exit Game gives a short grace window before SIGKILL: skip GUI dialog and push immediately.
+            push_saves 1
+        else
+            push_saves 0
+        fi
+    fi
+}
+
+trap 'finish_and_push SIGTERM; exit 143' TERM
+trap 'finish_and_push SIGINT; exit 130' INT
+trap 'finish_and_push SIGHUP; exit 129' HUP
+
 appimage=$(find_appimage)
 log "Launching $(basename -- "$appimage") $*"
 status=0
-"$appimage" "$@" || status=$?
+"$appimage" "$@" &
+APP_PID=$!
+wait "$APP_PID" || status=$?
 log "Game exited with status $status"
 
-if [[ -x $RCLONE_BIN ]]; then
-    push_saves
-fi
-
+finish_and_push ""
 exit "$status"
