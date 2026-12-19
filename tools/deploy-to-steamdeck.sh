@@ -75,17 +75,26 @@ fi
 TARGET="${DECK_USER}@${DECK_HOST}"
 REMOTE_EXE="${DEST_DIR%/}/${EXE_REL#/}"
 
+# Reuse one SSH connection across ssh + rsync so password auth is prompted only once.
+CTRL_SOCK="/tmp/deploy-deck-$$.sock"
+SSH_OPTS=(-o ControlMaster=auto -o "ControlPath=$CTRL_SOCK" -o ControlPersist=60 -o ConnectTimeout=8)
+cleanup_ssh() {
+    ssh -O exit -o "ControlPath=$CTRL_SOCK" "$TARGET" >/dev/null 2>&1 || true
+    rm -f -- "$CTRL_SOCK"
+}
+trap cleanup_ssh EXIT
+
 echo "==> Checking SSH connection to $TARGET"
-ssh -o ConnectTimeout=8 "$TARGET" 'echo "Connected to $(hostname) ($(whoami))"'
+ssh "${SSH_OPTS[@]}" "$TARGET" 'echo "Connected to $(hostname) ($(whoami))"'
 
 if (( ! SKIP_SYNC )); then
     echo ""
     echo "==> Syncing $SRC_DIR -> $TARGET:$DEST_DIR"
-    ssh "$TARGET" "mkdir -p $(printf '%q' "$DEST_DIR")"
-    rsync -avh --progress "${EXCLUDES[@]}" "${SRC_DIR%/}/" "$TARGET:${DEST_DIR%/}/"
+    ssh "${SSH_OPTS[@]}" "$TARGET" "mkdir -p $(printf '%q' "$DEST_DIR")"
+    rsync -avh --progress -e "ssh ${SSH_OPTS[*]}" "${EXCLUDES[@]}" "${SRC_DIR%/}/" "$TARGET:${DEST_DIR%/}/"
 
     if [[ -n $EXE_REL ]]; then
-        ssh "$TARGET" "chmod +x $(printf '%q' "$REMOTE_EXE") 2>/dev/null || true"
+        ssh "${SSH_OPTS[@]}" "$TARGET" "chmod +x $(printf '%q' "$REMOTE_EXE") 2>/dev/null || true"
     fi
 fi
 
@@ -96,7 +105,7 @@ fi
 
 echo ""
 echo "==> Adding/updating Steam shortcut '$APP_NAME' on $TARGET"
-ssh "$TARGET" "bash -s -- $(printf '%q ' "$APP_NAME" "$REMOTE_EXE" "$DEST_DIR" "$LAUNCH_OPTIONS")" <<'REMOTE_EOF'
+ssh "${SSH_OPTS[@]}" "$TARGET" "bash -s -- $(printf '%q ' "$APP_NAME" "$REMOTE_EXE" "$DEST_DIR" "$LAUNCH_OPTIONS")" <<'REMOTE_EOF'
 set -euo pipefail
 APP_NAME=$1
 REMOTE_EXE=$2
