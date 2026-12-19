@@ -24,7 +24,7 @@ SYNC_FOLDERS=(savedata trophy)
 MAX_LOCAL_BACKUPS=5
 
 RCLONE_URL="https://downloads.rclone.org/rclone-current-linux-amd64.zip"
-RCLONE_NET_FLAGS=(--contimeout 8s --timeout 15s --retries 1 --low-level-retries 2)
+RCLONE_NET_FLAGS=(--contimeout 5s --timeout 15s --retries 1 --low-level-retries 1)
 
 mkdir -p "$CLOUD_DIR"
 
@@ -32,6 +32,45 @@ log() {
     local ts
     ts=$(date '+%Y-%m-%d %H:%M:%S')
     printf '[%s] %s\n' "$ts" "$*" | tee -a "$LOG_FILE" >&2
+}
+
+# Fast offline check so airplane mode / disconnected Steam Deck skips sync in milliseconds.
+is_online() {
+    if command -v ip >/dev/null 2>&1; then
+        ip route get 1.1.1.1 >/dev/null 2>&1 || return 1
+    fi
+    curl -sS --connect-timeout 2 --max-time 3 -o /dev/null https://api.dropboxapi.com 2>/dev/null
+}
+
+# Runs a command while displaying a GUI progress bar (works in Desktop Mode & Steam Deck Gaming Mode).
+with_progress() {
+    local message=$1
+    shift
+    if [[ -n ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]] && command -v zenity >/dev/null 2>&1; then
+        local rc=0
+        (
+            "$@"
+        ) > >(cat >/dev/null) &
+        local work_pid=$!
+        (
+            while kill -0 "$work_pid" 2>/dev/null; do
+                echo "# $message"
+                sleep 0.2
+            done
+            echo "100"
+        ) | zenity --progress --pulsate --auto-close --no-cancel --width=360 \
+            --title="13 Sentinels — Cloud Sync" --text="$message" 2>/dev/null || true
+        wait "$work_pid" || rc=$?
+        return "$rc"
+    elif [[ -n ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]] && command -v kdialog >/dev/null 2>&1; then
+        local dbus_ref rc=0
+        dbus_ref=$(kdialog --title "13 Sentinels — Cloud Sync" --progressbar "$message" 0 2>/dev/null || true)
+        "$@" || rc=$?
+        [[ -n $dbus_ref ]] && qdbus $dbus_ref close >/dev/null 2>&1 || true
+        return "$rc"
+    else
+        "$@"
+    fi
 }
 
 find_appimage() {
@@ -106,11 +145,7 @@ backup_local_saves() {
     done < <(ls -1t "$BACKUP_DIR" 2>/dev/null | tail -n +"$((MAX_LOCAL_BACKUPS + 1))")
 }
 
-pull_saves() {
-    if ! has_remote_config; then
-        log "Cloud sync skipped (not configured yet — run: $0 --setup)"
-        return 0
-    fi
+do_pull_saves() {
     backup_local_saves
     local folder
     for folder in "${SYNC_FOLDERS[@]}"; do
@@ -123,10 +158,7 @@ pull_saves() {
     done
 }
 
-push_saves() {
-    if ! has_remote_config; then
-        return 0
-    fi
+do_push_saves() {
     local stamp folder
     stamp=$(date '+%Y%m%d-%H%M%S')
     for folder in "${SYNC_FOLDERS[@]}"; do
@@ -139,6 +171,29 @@ push_saves() {
             log "WARNING: Push of $folder failed (offline?); local saves are safe and will sync next time."
         fi
     done
+}
+
+pull_saves() {
+    if ! has_remote_config; then
+        log "Cloud sync skipped (not configured yet — run: $0 --setup)"
+        return 0
+    fi
+    if ! is_online; then
+        log "Offline: skipping cloud save download; using local saves."
+        return 0
+    fi
+    with_progress "Downloading cloud saves from Dropbox..." do_pull_saves
+}
+
+push_saves() {
+    if ! has_remote_config; then
+        return 0
+    fi
+    if ! is_online; then
+        log "Offline: skipping cloud save upload; local saves are safe and will sync when online."
+        return 0
+    fi
+    with_progress "Uploading cloud saves to Dropbox..." do_push_saves
 }
 
 run_setup() {
