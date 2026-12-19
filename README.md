@@ -32,7 +32,7 @@
 | CUSA19610 1.00 USA | `gd`, APP_VER 01.00, VERSION 01.00 | Base game, required, plays on its own | `cf7e9093…5950` |
 | CUSA19610 1.01 USA | `gp`, APP_VER 01.01, VERSION 01.00 | Optional update, laid over the installed 1.00 | `dafcc5f0…0533` |
 | CUSA19610 1.02 USA | `gp`, APP_VER 01.02, VERSION 01.00 | Optional update, laid over the installed 1.00 | `07525009…3ff1` |
-| CUSA19620 1.00 Europe | `gd`, APP_VER 01.00, VERSION 01.01 | Base game, required, plays on its own | `e4df1d07…90e1` |
+| CUSA19620 1.00 Europe | `gd`, APP_VER 01.00, VERSION 01.01 | Base game, required, plays on its own | `e4df1d07…90e1` or `bcee9bea…8039` |
 | CUSA19620 1.01 Europe | `gp`, APP_VER 01.01, VERSION 01.00 | Optional update, laid over the installed 1.00 | `dafcc5f0…0533` or `123730cd…6b28` |
 | CUSA10602 1.00 Japan | `gd`, APP_VER 01.00, VERSION 01.00 | Base game, required, plays on its own | `6d6f67ce…5d0c` |
 | CUSA10602 1.03 Japan | `gp`, APP_VER 01.03, VERSION 01.00 | Optional update, laid over the installed 1.00 | `fdd1b5ad…c11a` |

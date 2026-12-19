@@ -55,6 +55,8 @@ PROFILES = {
             '1.00': {
                 'layers': (BASE_LAYER_0101,),
                 'eboot_sha256': 'e4df1d07de8afac5f55c91ea5f54f86f8b3c9999ca7e2ac3d602d04ea11490e1',
+                # The same base executable re-fself'd with different SELF wrapper metadata.
+                'alternate_eboots': ('bcee9bea5f6a146efbdec240cfd6cf43ce8bdc63165b2d4aebc7feac9a4f8039',),
                 'folder': 'CUSA19620-1.00', 'regional_archive': 'ROBO_US.CPK', 'extra_files': LANGUAGE_ARCHIVES,
             },
             '1.01': {

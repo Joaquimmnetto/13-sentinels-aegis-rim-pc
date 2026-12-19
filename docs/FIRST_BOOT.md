@@ -22,7 +22,7 @@ requires those archives for 1.02.
 
 | Build | CATEGORY | APP_VER / VERSION | SDK | eboot.bin | Archives |
 |---|---|---|---|---|---|
-| CUSA19620 1.00 Europe | `gd` | 01.00 / 01.01 | 7.00 | 15,083,161 bytes, `e4df1d07…90e1` | as USA 1.00 |
+| CUSA19620 1.00 Europe | `gd` | 01.00 / 01.01 | 7.00 | 15,083,161 bytes, `e4df1d07…90e1` / `bcee9bea…8039` | as USA 1.00 |
 | CUSA19620 1.01 Europe | `gp` | 01.01 / 01.00 | 7.00 (one packaging 5.05) | 15,096,185 bytes, `dafcc5f0…0533` / `123730cd…6b28` | `ROBO_PATCH_US.CPK` |
 | CUSA10602 1.00 Japan | `gd` | 01.00 / 01.00 | 6.50 | 14,809,061 bytes, `6d6f67ce…5d0c` | `ROBO.CPK` |
 | CUSA10602 1.03 Japan | `gp` | 01.03 / 01.00 | 7.50 | 15,394,613 bytes, `fdd1b5ad…c11a` | `ROBO_PATCH.CPK`, `ROBO_PATCH2.CPK` |

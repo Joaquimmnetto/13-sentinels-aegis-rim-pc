@@ -28,6 +28,8 @@ constexpr const char* kUpdate102Files[] = {
 constexpr const char* kJapanUpdate103Files[] = {"ROBO_PATCH.CPK", "ROBO_PATCH2.CPK", "sce_discmap_patch.plt"};
 constexpr const char* kJapanUpdate104Files[] = {"ROBO_PATCH.CPK", "sce_discmap_patch.plt"};
 constexpr const char* kAsiaFiles[] = {"ROBO_TW.CPK"};
+// EUR 1.00 also comes re-fself'd with different SELF wrapper metadata; the underlying ELF executable is identical.
+constexpr const char* kEuropeBase100Alternates[] = {"bcee9bea5f6a146efbdec240cfd6cf43ce8bdc63165b2d4aebc7feac9a4f8039"};
 // EUR 1.01 also comes repackaged for older firmware: the same game, its eboot.bin differing only in the SDK version.
 constexpr const char* kEuropeUpdate101Alternates[] = {"123730cd2ee9b1ebbed4a6cc2fe7854154aad82645ef12da15d7e34b82da6b28"};
 
@@ -152,7 +154,7 @@ constexpr GameBuild kGameBuilds[] = {
      .extra_files = kBaseFiles, .label = "CUSA19620 1.00 Europe", .region = "Europe", .layers = kEuropeBaseLayers,
      .resolution_sites = kResolutionSites100, .text_languages = kLanguages,
      .prompt_archives = kBasePromptArchives, .english_voices = false, .prompt_patch = "eu-1.00", .voice_archive = "ROBO_US.CPK",
-     .code_build = "CUSA19610-1.00"},
+     .code_build = "CUSA19610-1.00", .alternate_eboots = kEuropeBase100Alternates},
     {.title_id = "CUSA19620", .content_id = kEuropeContent, .version = "1.01", .folder = "CUSA19620-1.01",
      .eboot_sha256 = "dafcc5f005da0eb74f7289c6dad4e8b8079a400e4832b3bc0a47b1c26a050533", .regional_archive = "ROBO_US.CPK",
      .extra_files = kUpdate101Files, .label = "CUSA19620 1.01 Europe", .region = "Europe", .layers = kEuropeUpdate101Layers,

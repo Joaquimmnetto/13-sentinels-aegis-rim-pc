@@ -267,7 +267,9 @@ void TestContracts() {
         CheckExitGameLabels(*build);
     }
     current = "packages";
-    // EUR 1.01 also comes repackaged for older firmware; both packagings are the one build.
+    // EUR 1.00 also comes re-fself'd with different SELF wrapper metadata, and EUR 1.01 repackaged for older firmware.
+    const GameBuild* europe_base = Find("CUSA19620-1.00");
+    CHECK(europe_base && IsBuildExecutable(*europe_base, "bcee9bea5f6a146efbdec240cfd6cf43ce8bdc63165b2d4aebc7feac9a4f8039"));
     const GameBuild* europe = Find("CUSA19620-1.01");
     CHECK(europe && IsBuildExecutable(*europe, "123730cd2ee9b1ebbed4a6cc2fe7854154aad82645ef12da15d7e34b82da6b28"));
     // Wrong-region and unknown updates are refused by identity.
