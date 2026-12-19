@@ -96,7 +96,7 @@ fi
 
 echo ""
 echo "==> Adding/updating Steam shortcut '$APP_NAME' on $TARGET"
-ssh "$TARGET" bash -s -- "$APP_NAME" "$REMOTE_EXE" "$DEST_DIR" "$LAUNCH_OPTIONS" <<'REMOTE_EOF'
+ssh "$TARGET" "bash -s -- $(printf '%q ' "$APP_NAME" "$REMOTE_EXE" "$DEST_DIR" "$LAUNCH_OPTIONS")" <<'REMOTE_EOF'
 set -euo pipefail
 APP_NAME=$1
 REMOTE_EXE=$2
